@@ -51,7 +51,7 @@ export const addTransactionController = async (req, res) => {
 
     user.transactions.push(newTransaction);
 
-    user.save();
+    await user.save();
 
     return res.status(200).json({
       success: true,
@@ -147,12 +147,12 @@ export const deleteTransactionController = async (req, res) => {
     }
 
     const transactionArr = user.transactions.filter(
-      (transaction) => transaction._id === transactionId
+      (transaction) => (transaction._id ? transaction._id.toString() !== transactionId.toString() : true)
     );
 
     user.transactions = transactionArr;
 
-    user.save();
+    await user.save();
 
     // await transactionElement.remove();
 

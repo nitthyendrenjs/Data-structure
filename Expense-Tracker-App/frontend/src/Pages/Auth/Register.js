@@ -56,28 +56,39 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-      const {name, email, password} = values;
+    const { name, email, password } = values;
 
-      setLoading(false);
-     
-      const {data} = await axios.post(registerAPI, {
+    if (!name || !email || !password) {
+      toast.error("Please fill all fields", toastOptions);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { data } = await axios.post(registerAPI, {
         name,
         email,
-        password
+        password,
       });
 
-      if(data.success === true){
+      if (data.success === true) {
         delete data.user.password;
         localStorage.setItem("user", JSON.stringify(data.user));
         toast.success(data.message, toastOptions);
-        setLoading(true);
         navigate("/");
-      }
-      else{
+      } else {
         toast.error(data.message, toastOptions);
-        setLoading(false);
       }
-    };
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || err.message || "Registration failed",
+        toastOptions
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <>

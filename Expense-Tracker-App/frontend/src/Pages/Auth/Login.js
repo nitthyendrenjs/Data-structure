@@ -45,21 +45,32 @@ const Login = () => {
     e.preventDefault();
 
     const { email, password } = values;
+    if (!email || !password) {
+      toast.error("Please enter email and password", toastOptions);
+      return;
+    }
 
     setLoading(true);
 
-    const { data } = await axios.post(loginAPI, {
-      email,
-      password,
-    });
+    try {
+      const { data } = await axios.post(loginAPI, {
+        email,
+        password,
+      });
 
-    if (data.success === true) {
-      localStorage.setItem("user", JSON.stringify(data.user));
-      navigate("/");
-      toast.success(data.message, toastOptions);
-      setLoading(false);
-    } else {
-      toast.error(data.message, toastOptions);
+      if (data.success === true) {
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/");
+        toast.success(data.message, toastOptions);
+      } else {
+        toast.error(data.message, toastOptions);
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || err.message || "Login failed",
+        toastOptions
+      );
+    } finally {
       setLoading(false);
     }
   };

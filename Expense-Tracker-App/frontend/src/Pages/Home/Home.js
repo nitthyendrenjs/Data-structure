@@ -106,28 +106,41 @@ const Home = () => {
       !transactionType
     ) {
       toast.error("Please enter all the fields", toastOptions);
+      return;
     }
     setLoading(true);
 
-    const { data } = await axios.post(addTransaction, {
-      title: title,
-      amount: amount,
-      description: description,
-      category: category,
-      date: date,
-      transactionType: transactionType,
-      userId: cUser._id,
-    });
+    try {
+      const { data } = await axios.post(addTransaction, {
+        title: title,
+        amount: amount,
+        description: description,
+        category: category,
+        date: date,
+        transactionType: transactionType,
+        userId: cUser._id,
+      });
 
-    if (data.success === true) {
-      toast.success(data.message, toastOptions);
-      handleClose();
-      setRefresh(!refresh);
-    } else {
-      toast.error(data.message, toastOptions);
+      if (data.success === true) {
+        toast.success(data.message, toastOptions);
+        handleClose();
+        setValues({
+          title: "",
+          amount: "",
+          description: "",
+          category: "",
+          date: "",
+          transactionType: "",
+        });
+        setRefresh(!refresh);
+      } else {
+        toast.error(data.message, toastOptions);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || "Error adding transaction", toastOptions);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   const handleReset = () => {
@@ -165,8 +178,10 @@ const Home = () => {
       }
     };
 
-    fetchAllTransactions();
-  }, [refresh, frequency, endDate, type, startDate]);
+    if (cUser) {
+      fetchAllTransactions();
+    }
+  }, [refresh, frequency, endDate, type, startDate, cUser]);
 
   const handleTableClick = (e) => {
     setView("table");
@@ -258,7 +273,7 @@ const Home = () => {
                           name="title"
                           type="text"
                           placeholder="Enter Transaction Name"
-                          value={values.name}
+                          value={values.title}
                           onChange={handleChange}
                         />
                       </Form.Group>

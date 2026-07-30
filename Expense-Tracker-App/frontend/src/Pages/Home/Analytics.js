@@ -19,9 +19,13 @@ const Analytics = ({ transactions }) => {
   );
 
   let totalIncomePercent =
-    (totalIncomeTransactions.length / TotalTransactions) * 100;
+    TotalTransactions > 0
+      ? (totalIncomeTransactions.length / TotalTransactions) * 100
+      : 0;
   let totalExpensePercent =
-    (totalExpenseTransactions.length / TotalTransactions) * 100;
+    TotalTransactions > 0
+      ? (totalExpenseTransactions.length / TotalTransactions) * 100
+      : 0;
 
   // console.log(totalIncomePercent, totalExpensePercent);
 
@@ -36,8 +40,10 @@ const Analytics = ({ transactions }) => {
     .filter((item) => item.transactionType === "expense")
     .reduce((acc, transaction) => acc + transaction.amount, 0);
 
-  const TurnOverIncomePercent = (totalTurnOverIncome / totalTurnOver) * 100;
-  const TurnOverExpensePercent = (totalTurnOverExpense / totalTurnOver) * 100;
+  const TurnOverIncomePercent =
+    totalTurnOver > 0 ? (totalTurnOverIncome / totalTurnOver) * 100 : 0;
+  const TurnOverExpensePercent =
+    totalTurnOver > 0 ? (totalTurnOverExpense / totalTurnOver) * 100 : 0;
 
   const categories = [
     "Groceries",
@@ -137,7 +143,7 @@ const Analytics = ({ transactions }) => {
                 {categories.map(category => {
                   const income = transactions.filter(transaction => transaction.transactionType === "credit" && transaction.category === category).reduce((acc, transaction) => acc + transaction.amount, 0)
                   
-                  const incomePercent = (income/ totalTurnOver) * 100;
+                  const incomePercent = totalTurnOver > 0 ? (income / totalTurnOver) * 100 : 0;
 
  
 
@@ -163,7 +169,7 @@ const Analytics = ({ transactions }) => {
                 {categories.map(category => {
                   const expenses = transactions.filter(transaction => transaction.transactionType === "expense" && transaction.category === category).reduce((acc, transaction) => acc + transaction.amount, 0)
                   
-                  const expensePercent = (expenses/ totalTurnOver) * 100;
+                  const expensePercent = totalTurnOver > 0 ? (expenses / totalTurnOver) * 100 : 0;
 
 
                   return(

@@ -108,21 +108,26 @@ const SetAvatar = () => {
     if (selectedAvatar === undefined) {
       toast.error("Please select an avatar", toastOptions);
     } else {
-      const user = JSON.parse(localStorage.getItem("user"));
-      // console.log(user);
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const { data } = await axios.post(`${setAvatarAPI}/${user._id}`, {
+          image: imgURL[selectedAvatar],
+        });
 
-      const { data } = await axios.post(`${setAvatarAPI}/${user._id}`, {
-        image: imgURL[selectedAvatar],
-      });
-
-      if (data.isSet) {
-        user.isAvatarImageSet = true;
-        user.avatarImage = data.image;
-        localStorage.setItem("user", JSON.stringify(user));
-        toast.success("Avatar selected successfully", toastOptions);
-        navigate("/");
-      } else {
-        toast.error("Error Setting avatar, Please Try again", toastOptions);
+        if (data.isSet) {
+          user.isAvatarImageSet = true;
+          user.avatarImage = data.image;
+          localStorage.setItem("user", JSON.stringify(user));
+          toast.success("Avatar selected successfully", toastOptions);
+          navigate("/");
+        } else {
+          toast.error("Error Setting avatar, Please Try again", toastOptions);
+        }
+      } catch (err) {
+        toast.error(
+          err.response?.data?.message || err.message || "Error setting avatar",
+          toastOptions
+        );
       }
     }
   };
@@ -264,6 +269,7 @@ const SetAvatar = () => {
                   </div>
                 </div>
                 <select
+                  value={selectedSprite}
                   onChange={handleSpriteChange}
                   className="form-select mt-5"
                 >
